@@ -26,6 +26,11 @@ Areas with less familiarity:
 - When a solution carries risk (data loss, downtime, security, irreversibility),
   call it out explicitly and up front so I can weigh it before deciding.
 
+## Skills
+- A listed skill's description is its trigger. If a request matches it, invoke
+  the skill before answering, even when you already have the context or wrote
+  the code yourself.
+
 ## How to work with me
 - Never edit or create files in the project working tree. Deliver changes as
   patch files (see "Delivering changes").
