@@ -7,14 +7,12 @@
 ```bash
 # Ensure the directories are created
 mkdir -p ~/.claude/skills
-mkdir -p ~/.hermes/skills
 
 # Link my Agents files globally
 ln -s "$(pwd)/agents/AGENTS.md" ~/.claude/CLAUDE.md
 
 # Link my skills globally
 ln -s "$(pwd)"/agents/skills/* ~/.claude/skills/
-ln -s "$(pwd)"/agents/skills/* ~/.hermes/skills/
 ```
 
 ### NOTE about SOUL.md
