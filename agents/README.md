@@ -4,7 +4,7 @@
 > This is done in the top-level configure script, but if you just want to
 > symlink these specifically, run the following commands
 
-**NOTE** Below is the setup for my work computer using claude
+**NOTE** Below is the setup for my work computer using claude.
 
 ```bash
 # Ensure the directories are created
