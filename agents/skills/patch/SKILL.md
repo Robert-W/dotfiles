@@ -12,7 +12,8 @@ disable-model-invocation: false
 2. Delegate code writing to a sub-agent with a specific scope (file paths,
    design with minimal changes per `principle-laziness-protocol` and
    `principle-minimize-reader-load`).
-3. Verify each patch and run it through `deslop-code` before committing it.
+3. Run each patch through `deslop-code`, then verify it per
+   `principle-prove-it-works` before committing.
 
 ## Delivery
 
