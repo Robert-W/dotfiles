@@ -6,7 +6,9 @@ disable-model-invocation: false
 
 # Deslop code
 
-Check the diff against main and remove AI-generated slop introduced in the branch.
+Check the uncommitted changes (`git diff HEAD` plus untracked files) and remove
+AI-generated slop. If the user or the parent task names other files or a diff,
+use those instead.
 
 ## Focus areas
 
