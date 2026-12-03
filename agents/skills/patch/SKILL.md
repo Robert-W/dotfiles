@@ -4,7 +4,7 @@ description: Generate an ordered series of patch files, one atomic commit each. 
 disable-model-invocation: false
 ---
 
-# patch
+# Patch
 
 **You own the design. Plan, review, verify. Delegate implementation. Stay in the lead**
 
