@@ -1,6 +1,6 @@
 ---
 name: no-comments
-description: "Delete code comments that don't earn their place and flag the code they were covering for. Use for 'remove comments', 'strip comments', 'clean up comments', or a comment review of files or a diff."
+description: Delete code comments that don't earn their place and flag the code they were covering for. Use for 'remove comments', 'strip comments', 'clean up comments', or a comment review of files or a diff.
 disable-model-invocation: false
 ---
 
