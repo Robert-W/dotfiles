@@ -1,6 +1,6 @@
 ---
 name: arena
-description: Run several subagents at the same task, pick the best result as a base, and graft the strongest parts of the others into it. Use only when the user explicitly asks for it, with /arena, 'arena this', or 'throw it in the arena'. Never invoke it on your own judgment.
+description: Run several subagents at the same task, pick the best result as a base, and graft the strongest parts of the others into it. Use only when the user explicitly asks for it, with /arena, 'arena this', or 'throw it in the arena', or when a skill the user invoked directs it. Never invoke it on your own judgment.
 disable-model-invocation: false
 ---
 
