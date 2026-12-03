@@ -17,7 +17,7 @@ Every runner gets the same task, so the task is the contract.
 1. State the artifact each runner produces and the shared grounding every runner needs, such as repo paths and docs.
 2. Write the rubric: 3 to 6 concrete, gradeable criteria for success on this task. Do not show the rubric to runners.
 3. Choose the starting tier, the runner count, and each runner's tier, per [Model and hardware selection](#model-and-hardware-selection).
-4. Give each runner its own output location, per the `principle-separate-before-serializing-shared-state` skill. Use a git worktree where you can. In Claude Code, set `isolation: "worktree"` on the Agent tool. Otherwise, use `/tmp/arena-<slug>/runner-<n>/`.
+4. Give each runner its own output location, per the `principle-separate-before-serializing-shared-state` skill. If the skill that invoked the arena sets the output locations, use those. Otherwise, use a git worktree where you can. In Claude Code, set `isolation: "worktree"` on the Agent tool. Otherwise, use `/tmp/arena-<slug>/runner-<n>/`.
 
 ### 2. Fan out
 
