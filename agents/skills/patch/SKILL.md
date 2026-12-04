@@ -15,16 +15,16 @@ disable-model-invocation: false
    with one intent, grouped into stages for IaC, per [Delivery](#delivery). If
    two shapes for a patch trade off in ways a rubric can grade and neither is
    clearly better, leave that patch's shape open and record both shapes.
-3. For each patch in order, delegate code writing to a sub-agent. Give it the
-   clone's absolute path, the file paths, the design with minimal changes per
-   `principle-laziness-protocol` and `principle-minimize-reader-load`, and the
-   checks to run from [Delivery](#delivery). Tell it to leave its changes
-   uncommitted and to report what it changed and the result of each check. If
-   step 2 left the patch's shape open, delegate it through `arena` instead, per
-   [Arena](#arena).
-4. Run the uncommitted patch through `deslop-code`, then verify it per
-   `principle-prove-it-works`. Then commit it in the clone, per
-   [Delivery](#delivery).
+3. For each patch in order:
+    1. Delegate code writing to a sub-agent. Give it the clone's absolute path,
+       the file paths, the design with minimal changes per
+       `principle-laziness-protocol` and `principle-minimize-reader-load`. Tell
+       it to leave the changes uncommitted. If step 2 left the patch's shape
+       open, delegate it through `arena` instead, per [Arena](#arena).
+    2. Invoke `deslop-code` on the uncommitted diff, then invoke
+       `principle-prove-it-works` and verify it.
+    3. Commit it in the clone, per [Delivery](#delivery), before starting the
+       next patch.
 
 ## Arena
 
@@ -44,8 +44,9 @@ patches in a series do not need an arena.
 - After you pick a base, apply its commit to the clone without committing:
   `git -C <clone> cherry-pick --no-commit <commit>`. Graft by hand there. Then
   remove the runner worktrees and branches.
-- Step 4 is the arena's Verify phase. Run all of step 4 once, on the
-  uncommitted change in the clone, and write the commit message yourself.
+- Step 3.2 is the arena's Verify phase. Run all of it on the uncommitted change
+  in the clone. In step 3.3, write the commit message yourself, do not reuse the
+  runner's.
 
 ## Delivery
 
@@ -56,9 +57,6 @@ Order the patches so each builds on the last and a reviewer can follow the seque
   unrelated updates.
 - Use Conventional Commits (`feat:`, `fix:`, `chore:`, ...), subject under 80
   characters.
-- Each patch applies on top of the previous ones and passes its checks before
-  you start the next: build and tests, or `tofu fmt -check` and `tofu validate`
-  for IaC.
 - For IaC, judge the plan for the whole change, not per patch. If the change
   needs more than one apply, group the patches into stages whose plans are each
   safe to apply on their own.
