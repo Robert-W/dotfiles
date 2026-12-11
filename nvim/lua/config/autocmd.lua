@@ -32,6 +32,6 @@ autocmd({ 'BufWinEnter' }, {
 autocmd({ 'TextYankPost' }, {
   group = TextYankGroup,
   callback = function ()
-    vim.highlight.on_yank()
+    vim.hl.hl_op()
   end
 })
