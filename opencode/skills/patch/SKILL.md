@@ -62,12 +62,14 @@ Order the patches so each builds on the last and a reviewer can follow the seque
 
 ## Output
 
-When done, write the patches to `/tmp/patches`, even if OpenCode has its own
-scratch directory. `<feature>` is a short kebab-case summary of the change.
+When done, write the patches under `/tmp/patches/<repo>/<feature>/`, even if
+OpenCode has its own scratch directory. `<repo>` is the project directory's
+name. `<feature>` is a short kebab-case summary of the change. Create the parent
+directories before `mktemp` creates the unique output directory.
 
 ```bash
-mkdir -p /tmp/patches
-outdir=$(mktemp -d /tmp/patches/<repo>-<feature>.XXXX)
+mkdir -p /tmp/patches/<repo>/<feature>
+outdir=$(mktemp -d /tmp/patches/<repo>/<feature>/XXXX)
 git format-patch --filename-max-length=40 <base>..HEAD -o "$outdir"
 ```
 
