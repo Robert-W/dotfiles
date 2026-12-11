@@ -52,3 +52,10 @@ Areas with less familiarity:
 - If I question a claim, provide a shareable source or retract the claim.
 - For claims about external tools, APIs, or documented behavior, link to a
   primary source.
+
+## AWS and Kubernetes commands
+- Never execute `aws` or `kubectl`, including through wrappers or scripts.
+- When either command is needed, stop and provide the exact command for me to run.
+- Explain whether the command is read-only or changes state.
+- Do not attempt an alternative way to perform the same operation.
+- Wait for me to provide the output before continuing.
