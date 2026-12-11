@@ -1,6 +1,6 @@
 ---
 name: patch
-description: Generate an ordered series of patch files, one atomic commit each. Use only when the user runs /patch or explicitly asks for patches.
+description: Generate an ordered series of patch files, one atomic commit each. Use only when the user invokes the `patch` skill or explicitly asks for patches.
 disable-model-invocation: false
 ---
 
@@ -16,13 +16,15 @@ disable-model-invocation: false
    two shapes for a patch trade off in ways a rubric can grade and neither is
    clearly better, leave that patch's shape open and record both shapes.
 3. For each patch in order:
-    1. Delegate code writing to a sub-agent. Give it the clone's absolute path,
-       the file paths, the design with minimal changes per
+    1. Delegate code writing to a write-capable sub-agent (OpenCode: `subagent`
+       with `general`; Claude Code: Agent tool). Give it the clone's absolute
+       path, the file paths, the design with minimal changes per
        `principle-laziness-protocol` and `principle-minimize-reader-load`. Tell
        it to leave the changes uncommitted. If step 2 left the patch's shape
        open, delegate it through `arena` instead, per [Arena](#arena).
-    2. Invoke `deslop-code` on the uncommitted diff, then invoke
-       `principle-prove-it-works` and verify it.
+    2. Wait for the implementation sub-agent, then invoke `deslop-code` on the
+       uncommitted diff. After that, invoke `principle-prove-it-works` and
+       verify it.
     3. Commit it in the clone, per [Delivery](#delivery), before starting the
        next patch.
 
@@ -38,9 +40,9 @@ patches in a series do not need an arena.
   before it.
 - Give each runner a worktree of the clone at its `HEAD`:
   `git -C <clone> worktree add -b arena-<n>-<k> <scratch>/arena-<n>/runner-<k>`.
-  Do not use the Agent tool's `isolation: "worktree"`, which branches from the
-  session's repository, not the clone. Each runner commits its candidate on its
-  branch.
+  Do not use harness-provided automatic worktree isolation, which branches from
+  the session's repository, not the clone. Each runner commits its candidate on
+  its branch.
 - After you pick a base, apply its commit to the clone without committing:
   `git -C <clone> cherry-pick --no-commit <commit>`. Graft by hand there. Then
   remove the runner worktrees and branches.

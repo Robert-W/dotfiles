@@ -1,7 +1,6 @@
 ---
 name: arena
-description: Run several subagents at the same task, pick the best result as a base, and graft the strongest parts of the others into it. Use only when the user explicitly asks for it, with /arena, 'arena this', or 'throw it in the arena', or when a skill the user invoked directs it. Never invoke it on your own judgment.
-disable-model-invocation: false
+description: Run several subagents at the same task, pick the best result as a base, and graft the strongest parts of the others into it. Use only when the user explicitly invokes `arena`, says 'arena this' or 'throw it in the arena', or when a skill the user invoked directs it. Never invoke it on your own judgment.
 ---
 
 # Arena
@@ -17,11 +16,11 @@ Every runner gets the same task, so the task is the contract.
 1. State the artifact each runner produces and the shared grounding every runner needs, such as repo paths and docs.
 2. Write the rubric: 3 to 6 concrete, gradeable criteria for success on this task. Do not show the rubric to runners.
 3. Choose the starting tier, the runner count, and each runner's tier, per [Model and hardware selection](#model-and-hardware-selection).
-4. Give each runner its own output location, per the `principle-separate-before-serializing-shared-state` skill. If the skill that invoked the arena sets the output locations, use those. Otherwise, use a git worktree where you can. In Claude Code, set `isolation: "worktree"` on the Agent tool. Otherwise, use `/tmp/arena-<slug>/runner-<n>/`.
+4. Give each runner its own output location, per the `principle-separate-before-serializing-shared-state` skill. If the skill that invoked the arena sets the output locations, use those. Otherwise, create a git worktree per runner and give each `general` subagent its own path. If worktrees are unavailable, use `/tmp/arena-<slug>/runner-<n>/`.
 
 ### 2. Fan out
 
-Start the runners in one message so they run at the same time, unless the runner count rules say to batch them. Give each runner the task, the shared grounding, its own output location, and an instruction to produce the artifact and a short rationale that names the alternatives it considered and why it rejected them.
+Start the runners in one message with the `subagent` tool, using the `general` agent, so they run at the same time, unless the runner count rules say to batch them. Give each runner the task, the shared grounding, its own output location, and an instruction to produce the artifact and a short rationale that names the alternatives it considered and why it rejected them.
 
 If a runner produces no output, continue with the others and record the dropout. If fewer than two candidates remain, re-run the dropped runners once. If still fewer than two remain, stop and report.
 
@@ -29,12 +28,12 @@ If a runner produces no output, continue with the others and record the dropout.
 
 The judge catches your own bias. Start it after every runner finishes.
 
-1. Use at least tier 3, on a different model from yours if one maps to tier 3 or higher. Another effort level of your own model does not count.
-2. Tell the judge that it must not change any file. In Claude Code, also use an agent type without edit tools, such as `Plan`.
+1. Use at least tier 3 when tier selection is available and permitted, on a different model from yours if one maps to tier 3 or higher. Another variant of your own model does not count.
+2. Tell the judge that it must not change any file. Use the read-only `explore` agent.
 3. Give the judge the rubric and the candidate paths. Do not say which model produced each candidate.
 4. Ask the judge to score each candidate on each rubric criterion and recommend a base.
 
-If only one model is available, or you do not know your own model, record that the different-model check did not run.
+If per-subagent model selection is unavailable or disallowed, only one model is available, or you do not know your own model, record that the different-model check did not run.
 
 ### 4. Pick a base
 
@@ -69,14 +68,14 @@ Deliver the final artifact and a short synthesis note that states:
 - each graft and the candidate it came from
 - what you rejected, and why
 - any convergence or dropouts
-- the tier mapping, the runner count and any batching, each runner's tier, model, and effort, and any move up a tier with its reason
+- the runner count and any batching; the tier mapping and each runner's model and variant when OpenCode exposes them, otherwise that tiering was unavailable; and any move up a tier with its reason
 - the verification result
 
 ## Model and hardware selection
 
 ### Tiers
 
-Set an explicit model and effort level on every subagent. Do not leave either to the default. Cost rises with each tier, so start low and move up only on evidence.
+Set an explicit model and variant on every subagent only when the `subagent` tool supports it and its guidance allows it. Do not leave either to the default in that case. Otherwise, use the configured subagents and record that tiering was unavailable. Cost rises with each tier, so start low and move up only on evidence.
 
 | Tier | Reasoning | Use for |
 |------|-----------|---------|
@@ -91,18 +90,18 @@ Set an explicit model and effort level on every subagent. Do not leave either to
 
 ### Map tiers to your models
 
-1. List the models you can start as subagents and the effort levels each accepts. Rank the models from least to most capable.
-2. Spread the five tiers across those options, cheapest first. A higher tier uses a more capable model, a higher effort level, or both. Do not use the highest effort level routinely. If you cannot set effort, the tiers differ only by model.
+1. List the models and variants the `subagent` tool lets you assign. Rank the models from least to most capable.
+2. Spread the five tiers across those options, cheapest first. A higher tier uses a more capable model, a higher-effort variant, or both. Do not use the highest-effort variant routinely. If you cannot set the variant, the tiers differ only by model.
 3. If you have fewer options than tiers, treat tiers that share an option as one tier. Moving up from it goes to the next different option.
-4. State the mapping to the user before phase 2. Do not wait for a reply.
+4. If tiering is available, state the mapping to the user before phase 2. Do not wait for a reply.
 
-In Claude Code, the Agent tool sets these with its `model` and `effort` parameters.
+OpenCode accepts `providerID/modelID` or `providerID/modelID#variant` on subagent runs. Follow the tool guidance and set this only when the user requested a particular model or variant. Otherwise, use the configured agents.
 
 ### Runner count
 
 Use three runners by default, never fewer than two, and more only to explore more design directions. Then fit the count to the hardware:
 
-- For local models, get the number of runners that can run at once from the user or the harness config, counting yourself if you run locally. Run that many at once and batch the rest.
+- For local models, get the number of runners that can run at once from the user or the OpenCode config, counting yourself if you run locally. Run that many at once and batch the rest.
 - If that number is one, use two runners, one after the other.
 
 ### Move up a tier
@@ -114,4 +113,4 @@ Do not move up in these cases:
 - Every candidate fails the same way. The frame is under-specified. Reframe and re-run at the same tier.
 - The failure comes from the environment, such as a missing tool, access, or dependency. Fix the environment.
 
-To move up, re-run the runners one tier higher with the same task, then go back to phase 3. Move up at most two tiers above the starting tier. If the runners are already at your highest tier, or still fail after two moves, stop and report to the user what each tier produced. Reframe at most once per arena. If the reframed run also fails, stop and report.
+To move up, re-run the runners one tier higher with the same task, then go back to phase 3. Move up at most two tiers above the starting tier. If the runners are already at your highest tier, or still fail after two moves, stop and report to the user what each tier produced. If tiering is unavailable, stop and report what the available configuration produced instead of simulating a move. Reframe at most once per arena. If the reframed run also fails, stop and report.
