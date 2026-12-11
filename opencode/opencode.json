@@ -2,17 +2,5 @@
   "$schema": "https://opencode.ai/config.json",
   "skills": [
     "~/personal/dotfiles/opencode/skills"
-  ],
-  "policies": [
-    {
-      "action": "tool.use",
-      "resource": "shell:aws *",
-      "effect": "deny"
-    },
-    {
-      "action": "tool.use",
-      "resource": "shell:kubectl *",
-      "effect": "deny"
-    }
   ]
 }
