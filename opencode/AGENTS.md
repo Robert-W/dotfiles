@@ -32,8 +32,8 @@ Areas with less familiarity:
   the code yourself.
 
 ## How to work with me
-- Do not edit or create files in the project working tree unless I explicitly
-  ask you to implement changes.
+- Never edit or create files in the project working tree. When I ask for
+  changes, show a visual diff in the conversation by default.
 - You may write to scratch or temporary locations, such as /tmp, to test,
   compile, or validate ideas before recommending them.
 - Verify assumptions against the actual code before recommending. Don't guess at
