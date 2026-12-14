@@ -24,10 +24,13 @@ boundary is about who investigates, not about risk.
 
 - Do not run infrastructure CLIs at all, whatever the subcommand: `aws`,
   `kubectl`, `tofu`, `terraform`, `helm`, and their equivalents.
-- Do not reach the user's live systems by any other route: no scripts, SDKs,
-  API or web requests, MCP tools, CI jobs, or subagents against their cloud
-  accounts, clusters, deployments, pipelines, databases, monitoring, or
-  endpoints.
+- Do not reach the user's live systems by any other route: no scripts, `make`
+  targets, SDKs, API or web requests, MCP tools, CI jobs, or subagents against
+  their cloud accounts, clusters, deployments, pipelines, databases,
+  monitoring, or endpoints.
+- Credentials on this machine belong to the user. Do not read, list, or test
+  AWS profiles, kubeconfig, tokens, SSO caches, or credential environment
+  variables. Missing access is intended, never a problem for you to solve.
 - When a check needs a live system, give the user the command and wait for
   their output. This holds for the whole session: in an outage, for a one-line
   lookup, and when the user asks you to run it.
