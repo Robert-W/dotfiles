@@ -13,6 +13,3 @@ ln -s "$(pwd)/opencode/AGENTS.md" ~/.config/opencode/AGENTS.md
 ln -s "$(pwd)/opencode/opencode.json" ~/.config/opencode/opencode.json
 ln -s "$(pwd)/opencode/cli.json" ~/.config/opencode/cli.json
 ```
-
-## Skills with incomplete configuration
-- `no-comments`
