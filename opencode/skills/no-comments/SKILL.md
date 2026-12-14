@@ -1,58 +1,99 @@
 ---
 name: no-comments
-description: Delete code comments that don't earn their place and flag the code they were covering for. Use for 'remove comments', 'strip comments', 'clean up comments', or a comment review of files or a diff.
+description: Delete comments that don't earn their place and flag code for refactor or caller review. Use for 'remove comments', 'strip comments', 'clean up comments', or as a comment-cleanup pass in a larger workflow.
 ---
 
 # No comments
 
-Delete every comment in scope that is not on the keep list. Flag the code that needed the comment. Never change application code.
+Delete comments that do not earn their place. Keep anything a tool might read.
+Flag code for refactor and comments for caller review. Do not change code.
 
 ## Scope
 
-Work on the changes in the patch you are building: everything that is not yet committed in the working tree, including new files. To list them, run `git diff HEAD` for tracked files and `git ls-files --others --exclude-standard` for new files. If the user or the parent task names other files or a diff, use those instead. Touch only comments inside that scope.
+A caller may name a repository or clone, files, or a diff. Use those. Otherwise
+use the current repository and its uncommitted patch:
 
-## Keep list
+- `git -C <repo> diff HEAD` for tracked files.
+- `git -C <repo> ls-files --others --exclude-standard` for new files.
 
-Keep a comment only when one of these rules applies:
+Touch only comments in scope. Skip generated and vendored files. If a file has
+a generated marker such as `DO NOT EDIT`, skip it.
 
-- It is a legal or license header.
-- It explains non-obvious behavior forced by an external dependency, platform, vendor, or protocol that we cannot change.
-- It is `// prettier-ignore`.
-- It is a lint suppression whose rule is faulty, pedantic, or style-only.
-- It is a doc comment that defines a public API contract.
-- It is an issue or RFC link that explains a constraint the code cannot express.
+## Delete
 
-If you are not sure a rule applies, delete the comment. Delete everything else: narration, banners, commented-out code, and explanations of workarounds.
+Delete a comment only when it is clearly one of these:
 
-## Flag the code
+- It narrates what the code does.
+- It is a banner, change summary, or commented-out code.
+- It restates a symbol name or signature.
 
-When you delete a comment that explained a surprise in our own code, flag the exact symbol as `MUST KILL`. The fix is a rename, an extraction, a type, or a redesign that makes the behavior obvious without prose. Put the flag in your reply, not in the code.
+Do not delete a comment because it is long, emphatic, or marked `IMPORTANT`.
+Investigate those under [Justifications](#justifications).
 
-## Suppressions
+## Keep
 
-Treat `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, and similar suppressions as suspect. Look up the rule. If the rule catches real bugs or protects correctness or safety, delete the suppression and flag the symbol that triggers the rule as `MUST KILL`.
+Keep these without a flag:
+
+- Legal and license headers.
+- Issue or RFC links that state a constraint the code cannot express.
+- Explanations of non-obvious behavior forced by an external dependency,
+  platform, vendor, or protocol that we cannot change.
+- Public API doc comments that define a contract.
+
+## Review instead of deleting
+
+For a comment that is not on the keep list, leave it in place and add a `REVIEW`
+flag when any of these applies:
+
+- A tool might read it. This includes build, lint, format, codegen, bundler,
+  coverage, and documentation tools.
+- It is a shebang, generated marker, or doc comment with type metadata or a code block.
+- It suppresses or configures a check, whether in a comment or an attribute.
+- It uses directive-like syntax.
+- It is not clearly prose or commented-out code.
+
+Do not edit attributes or other non-comment code. Report them for the caller to review.
 
 ## Justifications
 
-Markers such as `IMPORTANT`, `do not remove`, `too risky`, and `fine for now`, and long justifications, are a reason to investigate. They are not a reason to keep the comment. Before you judge one:
+Markers such as `IMPORTANT`, `do not remove`, `too risky`, and `fine for now`
+trigger investigation, not preservation.
 
-1. Read the nearby code.
-2. If the claim is not obvious there, trace the named symbol or call, run the **why** skill on it, or both.
+1. Read the nearby code and trace the named symbol or call. Run `why` if it is
+   available and the history is not clear.
+2. Keep the comment only under the external-dependency rule and only when the
+   claim is true on a live path today.
+3. Otherwise delete it and flag the symbol `REFACTOR`. For a long justification
+   with no keep rule, delete and flag. Never shorten it.
+4. If a tool might read it, leave it and add `REVIEW` instead.
 
-Keep the comment only if it falls under the external-dependency rule and you proved the claim true today on a live code path. Delete comments about surprises in our own code and flag the symbol, as above. If you are still unsure after you investigate, delete the comment.
+## Flags
 
-A long justification with no proven keep rule means the code is wrong. Delete the comment and flag the symbol. Never shorten it into a smaller justification.
+- `REFACTOR`: a deleted comment explained a surprise in our code. Name
+  `path:line`, the symbol, why, and a suggested fix: rename, extraction, type, or redesign.
+- `REVIEW`: a comment stayed because a tool might read it or it suppresses a
+  check. Name `path:line`, the symbol or tool, and why deletion needs review.
+
+Every flag names real code in scope. Do not write flags into the code and do not
+fix flagged code yourself. A caller may delegate that work.
+
+## Verification
+
+Do not run project checks. The caller owns verification. Report that checks were not run.
 
 ## Guardrails
 
-- Change only comments. Never edit application code, not even to fix a flagged symbol.
-- Every flag names real code inside the scope. Invent nothing.
+- Change only comments.
+- Never touch generated or vendored files.
+- Invent nothing. Every flag names real code in scope.
 
 ## Reply
 
-Report only these items:
+Report:
 
-- The files you touched.
-- The number of comments you deleted.
-- Each `MUST KILL` flag as `path:line`, the symbol, and one line on why.
-- Each comment you kept, with the keep rule that saved it.
+- Files touched.
+- Number of comments deleted.
+- Each `REFACTOR` flag as `path:line`, symbol, reason, and suggested fix.
+- Each `REVIEW` flag as `path:line`, symbol or tool, and why it needs review.
+- Kept comments that were not flagged, with the keep rule.
+- Checks: not run. The caller owns verification.
