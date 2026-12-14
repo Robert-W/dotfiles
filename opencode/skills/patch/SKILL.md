@@ -20,11 +20,27 @@ description: Generate an ordered series of patch files, one atomic commit each. 
        per `principle-laziness-protocol` and `principle-minimize-reader-load`.
        Tell it to leave the changes uncommitted. If step 2 left the patch's shape
        open, delegate it through `arena` instead, per [Arena](#arena).
-    2. Wait for the implementation subagent, then invoke `deslop-code` on the
-       uncommitted diff. After that, invoke `principle-prove-it-works` and
-       verify it.
-    3. Commit it in the clone, per [Delivery](#delivery), before starting the
+    2. Invoke `no-comments` on the uncommitted diff in the clone. Resolve
+       its `REFACTOR` and `REVIEW` flags per [No-comments](#no-comments).
+    3. Invoke `deslop-code` on the final diff. Then invoke
+       `principle-prove-it-works` and verify it.
+    4. Commit it in the clone, per [Delivery](#delivery), before starting the
        next patch.
+
+## No-comments
+
+- `REFACTOR`: delegate the smallest fix that preserves the patch's intent to a
+  write-capable `general` subagent in the clone. Rerun `no-comments` after the
+  fix. Do not commit while `REFACTOR` flags remain.
+- `REVIEW`: decide whether the comment is safe to remove. Remove it only when
+  the code and project config show it is safe, and run the relevant checks.
+  Record in the final reply why any reviewed comment remains. Do not commit
+  with unreviewed `REVIEW` flags.
+
+If a refactor cannot preserve the patch's intent, revise the affected patch or
+split the refactor into a prerequisite patch, then reassess downstream patches.
+Ask the user only when the redesign changes requirements, public behavior, or a
+tradeoff they must decide.
 
 ## Arena
 
@@ -43,9 +59,9 @@ patches in a series do not need an arena.
 - After you pick a base, apply its commit to the clone without committing:
   `git -C <clone> cherry-pick --no-commit <commit>`. Graft by hand there. Then
   remove the runner worktrees and branches.
-- Step 3.2 is the arena's Verify phase. Run all of it on the uncommitted change
-  in the clone. In step 3.3, write the commit message yourself, do not reuse the
-  runner's.
+- Steps 3.2 and 3.3 are the arena's Verify phase. Run both on the uncommitted
+  change in the clone. In step 3.4, write the commit message yourself, do not
+  reuse the runner's.
 
 ## Delivery
 

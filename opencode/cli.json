@@ -5,5 +5,8 @@
   },
   "theme": {
     "name": "catppuccin"
+  },
+  "keybinds": {
+    "model.dialog.favorite": "ctrl+s"
   }
 }
